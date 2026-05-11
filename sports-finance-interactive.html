@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>College vs. Pro Sports Finances — An Interactive Explainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --surface2: #f4f3ef;
+    --border: rgba(0,0,0,0.09);
+    --border-mid: rgba(0,0,0,0.15);
+    --text: #1c1c1a;
+    --text2: #6b6860;
+    --text3: #9b9890;
+    --pro: #1a4fa0;
+    --pro-light: #eaf0fa;
+    --pro-mid: #3a72c8;
+    --pro-border: #b0c8f0;
+    --college: #2a6e38;
+    --college-light: #eaf5ee;
+    --college-mid: #48a05e;
+    --college-border: #a8d4b2;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --danger-border: #e8b4ae;
+    --danger-dark: #8b2a20;
+    --success-light: #eaf5ee;
+    --success-text: #1e5c2a;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'Source Sans 3', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  .outer { max-width: 800px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  .site-header { margin-bottom: 2.5rem; padding-bottom: 1.75rem; border-bottom: 1px solid var(--border); }
+  .site-header h1 { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .site-header p { font-size: 14px; color: var(--text2); max-width: 520px; }
+
+  .progress-nav { display: flex; gap: 6px; margin-bottom: 2rem; }
+  .pn-dot { flex: 1; height: 3px; border-radius: 2px; background: var(--border-mid); transition: background 0.3s ease; }
+  .pn-dot.active { background: var(--pro); }
+  .pn-dot.college-active { background: var(--college); }
+  .pn-dot.done { background: var(--border-mid); opacity: 0.4; }
+
+  .screen { display: none; animation: fadeIn 0.3s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .screen-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; margin-bottom: 6px; }
+  .screen-title { font-family: var(--font-display); font-size: 22px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+  .screen-sub { font-size: 14px; color: var(--text2); margin-bottom: 1.75rem; }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .col-head { text-align: center; padding-bottom: 0.75rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .col-head .n { font-size: 15px; font-weight: 500; color: var(--text); }
+  .col-head .m { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  .rev-box { border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.25rem; background: var(--surface); }
+  .rev-amt { font-family: var(--font-display); font-size: 32px; font-weight: 600; text-align: center; margin-bottom: 0.75rem; }
+  .rev-amt.pro { color: var(--pro); }
+  .rev-amt.col { color: var(--college); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .tp { background: var(--pro-light); color: var(--pro); }
+  .tc { background: var(--college-light); color: var(--college); }
+
+  .controls { display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.75rem; }
+  .btn { font-family: var(--font-body); font-size: 14px; font-weight: 500; padding: 9px 22px; border-radius: var(--radius); border: 1px solid var(--border-mid); background: var(--surface); color: var(--text); cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .btn.primary:hover { background: #333; }
+  .btn.college-primary { background: var(--college); color: #fff; border-color: var(--college); }
+  .btn.college-primary:hover { background: #1e5c2a; }
+
+  .slider-card { border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.5rem; background: var(--surface); margin-bottom: 1.25rem; }
+  .sc-label { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .sc-sub { font-size: 13px; color: var(--text2); margin-bottom: 1.25rem; }
+  .slider-row { display: flex; align-items: center; gap: 14px; margin-bottom: 1.25rem; }
+  .slider-row input[type=range] {
+    flex: 1; -webkit-appearance: none; appearance: none;
+    height: 4px; border-radius: 2px; background: var(--surface2); outline: none;
+  }
+  .slider-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--pro); cursor: pointer; border: 2px solid white;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+  .slider-row input[type=range]::-moz-range-thumb {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--pro); cursor: pointer; border: 2px solid white;
+  }
+  .slider-val { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--pro); min-width: 52px; text-align: right; }
+  .fbar-row { margin-bottom: 10px; }
+  .fbar-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .fbar-meta .v { font-weight: 500; color: var(--text); }
+  .fbar-track { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; }
+  .fbar-fill { height: 100%; border-radius: 5px; transition: width 0.3s ease; }
+  .fb-sport { background: var(--pro-mid); }
+  .fb-profit { background: var(--pro-border); }
+  .insight-pill { border-radius: var(--radius); background: var(--surface2); border: 1px solid var(--border); padding: 12px 16px; font-size: 13px; color: var(--text2); line-height: 1.65; margin-top: 1rem; }
+  .insight-pill strong { font-weight: 500; color: var(--text); }
+
+  .spend-block { border-radius: var(--radius); border: 1px solid var(--border); padding: 10px 14px; margin-bottom: 7px; background: var(--surface); opacity: 0; transform: translateY(5px); transition: opacity 0.25s ease, transform 0.25s ease; }
+  .spend-block.show { opacity: 1; transform: translateY(0); }
+  .spend-block.pro-blk { border-left: 3px solid var(--pro-mid); }
+  .spend-block.col-blk { border-left: 3px solid var(--college-mid); }
+  .spend-block.profit-blk { border: 1px solid var(--pro-border); background: var(--pro-light); }
+  .sb-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .profit-blk .sb-name { color: var(--pro); }
+  .sb-cost { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .profit-blk .sb-cost { color: var(--pro-mid); }
+  .rem-row { display: flex; justify-content: space-between; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--border); }
+  .rem-lbl { font-size: 12px; color: var(--text3); }
+  .rem-val { font-size: 14px; font-weight: 500; color: var(--text); }
+
+  .scenario-box { border-radius: var(--radius-lg); border: 2px solid var(--danger-border); padding: 1.5rem; background: var(--danger-light); margin-bottom: 1.5rem; }
+  .s-lbl { font-size: 11px; font-weight: 500; color: var(--danger); letter-spacing: 0.07em; text-transform: uppercase; margin-bottom: 6px; }
+  .s-title { font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--danger-dark); margin-bottom: 8px; }
+  .s-body { font-size: 13px; color: var(--danger); line-height: 1.65; }
+
+  .budget-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
+  .budget-lbl { font-size: 14px; font-weight: 500; color: var(--text); }
+  .budget-need { font-size: 14px; font-weight: 500; }
+  .budget-need.todo { color: var(--danger); }
+  .budget-need.done { color: var(--college); }
+
+  .progress-track { height: 8px; border-radius: 4px; background: var(--surface2); overflow: hidden; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--college); transition: width 0.4s ease; }
+
+  .cat-row { border-radius: var(--radius); border: 1px solid var(--border); padding: 11px 14px; margin-bottom: 8px; background: var(--surface); display: flex; justify-content: space-between; align-items: center; transition: border-color 0.2s, background 0.2s; }
+  .cat-row.raided { border-color: var(--danger-border); background: var(--danger-light); }
+  .cat-row.raided .cat-name { color: var(--danger-dark); }
+  .cat-row.raided .cat-amt { color: var(--danger); }
+  .cat-left { flex: 1; }
+  .cat-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .cat-amt { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .cat-consequence { font-size: 12px; color: var(--danger); margin-top: 5px; display: none; font-style: italic; }
+  .cat-row.raided .cat-consequence { display: block; }
+  .raid-btn { font-family: var(--font-body); font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: var(--radius); border: 1px solid var(--border-mid); background: var(--surface); color: var(--text2); cursor: pointer; white-space: nowrap; flex-shrink: 0; margin-left: 12px; transition: background 0.15s; }
+  .raid-btn:hover:not(:disabled) { background: var(--surface2); }
+  .raid-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .raid-btn.done-btn { background: var(--danger-light); color: var(--danger); border-color: var(--danger-border); cursor: not-allowed; opacity: 1; }
+
+  .found-box { border-radius: var(--radius-lg); border: 1px solid var(--college-border); padding: 1.5rem; background: var(--success-light); margin-top: 1.25rem; display: none; }
+  .found-box.show { display: block; }
+  .found-box p { font-size: 13px; color: var(--success-text); line-height: 1.7; }
+  .found-box strong { font-weight: 500; }
+
+  .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+  .sum-card { border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.5rem; background: var(--surface); }
+  .sum-card h3 { font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .sum-card .sm { font-size: 12px; color: var(--text3); margin-bottom: 1.25rem; }
+  .sum-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .sum-row:last-of-type { border-bottom: none; }
+  .sl { color: var(--text2); }
+  .sv { font-weight: 500; color: var(--text); }
+  .sv-b { font-weight: 500; color: var(--pro); }
+  .sv-g { font-weight: 500; color: var(--college); }
+  .sv-m { font-weight: 500; color: var(--text3); }
+
+  .takeaway { border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 1.5rem 2rem; background: var(--surface2); }
+  .takeaway p { font-size: 14px; color: var(--text2); line-height: 1.75; margin-bottom: 1rem; }
+  .takeaway p:last-child { margin-bottom: 0; }
+  .takeaway strong { font-weight: 500; color: var(--text); }
+
+  .divider { text-align: center; padding: 10px 0; font-size: 13px; color: var(--text3); }
+
+  @media (max-width: 560px) {
+    .cols, .sum-grid { grid-template-columns: 1fr; }
+    .outer { padding: 1.5rem 1rem 3rem; }
+    .site-header h1 { font-size: 22px; }
+    .controls { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<div class="outer">
+
+  <header class="site-header">
+    <h1>College vs. pro sports finances</h1>
+    <p>An interactive explainer — same revenue sources, entirely different destinations for the money.</p>
+  </header>
+
+  <div class="progress-nav" id="progress-nav">
+    <div class="pn-dot active" id="dot-1"></div>
+    <div class="pn-dot" id="dot-2"></div>
+    <div class="pn-dot" id="dot-3"></div>
+    <div class="pn-dot" id="dot-4"></div>
+    <div class="pn-dot" id="dot-5"></div>
+    <div class="pn-dot" id="dot-6"></div>
+  </div>
+
+  <!-- Step 1: Revenue -->
+  <div id="s1" class="screen active">
+    <div class="screen-label">Step 1 of 6 — Revenue</div>
+    <div class="screen-title">Different scales, different goals</div>
+    <div class="screen-sub">Both sides earn revenue the same way — but the ownership structure changes everything about where that money ends up.</div>
+    <div class="cols">
+      <div>
+        <div class="col-head"><div class="n">Pro sports team</div><div class="m">$300M · privately owned</div></div>
+        <div class="rev-box">
+          <div class="rev-amt pro">$300M</div>
+          <div class="tags">
+            <span class="tag tp">Media rights</span>
+            <span class="tag tp">Ticket sales</span>
+            <span class="tag tp">Sponsorships</span>
+            <span class="tag tp">Merchandise</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="col-head"><div class="n">College athletic dept.</div><div class="m">$150M · nonprofit 501(c)(3)</div></div>
+        <div class="rev-box">
+          <div class="rev-amt col">$150M</div>
+          <div class="tags">
+            <span class="tag tc">Media rights</span>
+            <span class="tag tc">Ticket sales</span>
+            <span class="tag tc">Sponsorships</span>
+            <span class="tag tc">Donor contributions</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="controls"><button class="btn primary" onclick="go(2)">Next →</button></div>
+  </div>
+
+  <!-- Step 2: Pro slider -->
+  <div id="s2" class="screen">
+    <div class="screen-label">Step 2 of 6 — The profit decision</div>
+    <div class="screen-title">The pro team's first decision</div>
+    <div class="screen-sub">Before a single dollar is spent on the sport, ownership decides how much to extract as profit.</div>
+    <div class="slider-card">
+      <div class="sc-label">Profit extraction rate</div>
+      <div class="sc-sub">Drag to set how much revenue ownership takes before anything is spent on players, coaches, or facilities.</div>
+      <div class="slider-row">
+        <input type="range" min="0" max="40" value="23" step="1" id="pslider" oninput="updateSlider()">
+        <span class="slider-val" id="pct-out">23%</span>
+      </div>
+      <div class="fbar-row">
+        <div class="fbar-meta"><span>Player salaries (CBA ceiling)</span><span class="v">$150M</span></div>
+        <div class="fbar-track"><div class="fbar-fill" style="background:#48a05e;width:50%"></div></div>
+      </div>
+      <div class="fbar-row">
+        <div class="fbar-meta"><span>Discretionary spending</span><span class="v" id="sport-amt">$80M</span></div>
+        <div class="fbar-track"><div class="fbar-fill fb-sport" id="bar-sport" style="width:27%"></div></div>
+      </div>
+      <div class="fbar-row">
+        <div class="fbar-meta"><span>Profit to owners</span><span class="v" id="profit-amt">$69M</span></div>
+        <div class="fbar-track"><div class="fbar-fill fb-profit" id="bar-profit" style="width:23%"></div></div>
+      </div>
+      <div class="insight-pill" id="slider-insight">
+        <strong>At 23%:</strong> $69M leaves the sport entirely. Every spending decision downstream is shaped by this obligation to return value to ownership.
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="go(1)">← Back</button>
+      <button class="btn primary" onclick="go(3)">See how the rest gets spent →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Pro spending breakdown -->
+  <div id="s3" class="screen">
+    <div class="screen-label">Step 3 of 6 — Pro spending</div>
+    <div class="screen-title">How the pro team spends what remains</div>
+    <div class="screen-sub" id="s3-sub">After profit extraction, here's where the remaining budget goes.</div>
+    <div id="pro-blocks"></div>
+    <div class="rem-row" style="margin-top:10px;">
+      <span class="rem-lbl">remaining after all spending</span>
+      <span class="rem-val" id="pro-rem">—</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="go(2)">← Back</button>
+      <button class="btn primary" id="s3-btn" onclick="revealProNext()">Reveal next →</button>
+    </div>
+  </div>
+
+  <!-- Step 4: College spending breakdown -->
+  <div id="s4" class="screen">
+    <div class="screen-label">Step 4 of 6 — College spending</div>
+    <div class="screen-title">How the college department spends every dollar</div>
+    <div class="screen-sub">$150M in. No profit extraction. Every single dollar goes back into the program.</div>
+    <div id="col-blocks"></div>
+    <div class="rem-row" style="margin-top:10px;">
+      <span class="rem-lbl">remaining after all spending</span>
+      <span class="rem-val" id="col-rem">$150M</span>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="go(3)">← Back</button>
+      <button class="btn college-primary" id="s4-btn" onclick="revealColNext()">Reveal next →</button>
+    </div>
+  </div>
+
+  <!-- Step 5: College dilemma -->
+  <div id="s5" class="screen">
+    <div class="screen-label">Step 5 of 6 — The college dilemma</div>
+    <div class="screen-title">You are the athletic director</div>
+    <div class="screen-sub">Every dollar is spoken for. A rival just upgraded. Find $10M.</div>
+    <div class="scenario-box">
+      <div class="s-lbl">Breaking news</div>
+      <div class="s-title">Your conference rival just broke ground on a $10M facility upgrade</div>
+      <div class="s-body">Your top recruits are already asking about it on official visits. You have $150M in revenue and every dollar is already allocated. There is no reserve. There are no owners to call. Find $10M somewhere in the budget you just saw.</div>
+    </div>
+    <div class="budget-header">
+      <span class="budget-lbl">Cuts made</span>
+      <span class="budget-need todo" id="need-lbl">$0 of $10M found</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="cut-prog" style="width:0%"></div></div>
+    <div id="cat-list"></div>
+    <div class="found-box" id="found-box">
+      <p><strong>You found the $10M.</strong> But look at what it cost — cuts across coaches, recruiting, athlete support, and operations. Every dollar came from somewhere that already mattered. Now imagine doing this every time a rival upgrades.</p>
+      <p style="margin-top:10px;"><strong>This is the zero-sum reality of nonprofit athletics.</strong> No profit cushion, no owners to call, no reserve. The money can only come from somewhere it was already going.</p>
+    </div>
+    <div class="controls">
+      <button class="btn college-primary" id="s5-btn" onclick="go(6)" style="display:none;">See the full contrast →</button>
+    </div>
+  </div>
+
+  <!-- Step 6: Summary -->
+  <div id="s6" class="screen">
+    <div class="screen-label">Step 6 of 6 — The contrast</div>
+    <div class="screen-title">The profit / nonprofit contrast</div>
+    <div class="screen-sub">Where does the money ultimately go?</div>
+    <div class="sum-grid">
+      <div class="sum-card">
+        <h3>Pro sports team</h3>
+        <div class="sm">Privately owned · profit-seeking entity</div>
+        <div class="sum-row"><span class="sl">Revenue in</span><span class="sv">$300M</span></div>
+        <div class="sum-row"><span class="sl">Player salaries (CBA)</span><span class="sv">$150M</span></div>
+        <div class="sum-row"><span class="sl">Discretionary spending</span><span class="sv-b" id="sum-sport">$80M</span></div>
+        <div class="sum-row"><span class="sl">Profit extracted</span><span class="sv-b" id="sum-profit">$70M → owners</span></div>
+        <div class="sum-row"><span class="sl">Can absorb shocks?</span><span class="sv-b">Yes — reduce profit</span></div>
+      </div>
+      <div class="sum-card">
+        <h3>College athletic dept.</h3>
+        <div class="sm">Nonprofit 501(c)(3) · no owners, no equity</div>
+        <div class="sum-row"><span class="sl">Revenue in</span><span class="sv">$150M</span></div>
+        <div class="sum-row"><span class="sl">Back into sport</span><span class="sv-g">$150M</span></div>
+        <div class="sum-row"><span class="sl">Profit extracted</span><span class="sv-m">$0 — no owners</span></div>
+        <div class="sum-row"><span class="sl">Can absorb shocks?</span><span class="sv-g">Only by cutting elsewhere</span></div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <p><strong>The core structural difference:</strong> A pro team is a for-profit business. Owners invest capital expecting a return — so a portion of every dollar earned eventually leaves the sport entirely. But that also means there's a lever: in a tough year, ownership can accept lower returns.</p>
+      <p><strong>A college athletic department has no such lever.</strong> There are no shareholders, no equity, no reserve. Every dollar in must be spent — on coaches, facilities, recruiting, athlete support, and administration. When something unexpected happens, the only answer is to cut something else.</p>
+      <p><strong>This shapes every spending decision.</strong> A pro owner asks "is this worth the return?" A college AD asks "what do I cut to afford this?" — because there is no profit motive pulling in the other direction, and nowhere else for the money to come from.</p>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="restart()">↺ Start over</button>
+    </div>
+  </div>
+
+</div>
+<script>
+const proItems = [
+  {name:"Head coach salary", cost:10},
+  {name:"Full coaching staff", cost:12},
+  {name:"Facilities & stadium operations", cost:25},
+  {name:"Front office & administration", cost:15},
+  {name:"Game expenses & travel", cost:8},
+  {name:"Scouting & analytics", cost:5},
+  {name:"Marketing & branding", cost:5},
+];
+const colItems = [
+  {name:"Coaches compensation — all sports", cost:39},
+  {name:"Facilities, debt service & equipment", cost:33},
+  {name:"Athlete aid & scholarships", cost:26},
+  {name:"Administrator salaries", cost:24},
+  {name:"Game expenses & travel", cost:16},
+  {name:"Miscellaneous — camps, fundraising, ops", cost:5},
+  {name:"Recruiting", cost:4},
+  {name:"Athlete meals & medical insurance", cost:3},
+];
+const cats = [
+  {name:"Coaches compensation — all sports", base:39, cut:4, consequence:"Assistant coaches across non-revenue sports take pay cuts or positions go unfilled."},
+  {name:"Facilities, debt service & equipment", base:33, cut:3, consequence:"Deferred maintenance accumulates — the next upgrade cycle gets pushed back."},
+  {name:"Athlete aid & scholarships", base:26, cut:2, consequence:"Two fewer full scholarships offered this cycle. Recruits notice immediately."},
+  {name:"Administrator salaries", base:24, cut:2, consequence:"A hiring freeze. Remaining staff absorb the extra workload."},
+  {name:"Game expenses & travel", base:16, cut:2, consequence:"Charter flights become commercial for non-revenue sports. Road trips get cut."},
+  {name:"Recruiting", base:4, cut:2, consequence:"Official visits get slashed. Your national recruiting reach shrinks."},
+  {name:"Athlete meals & medical insurance", base:3, cut:1, consequence:"Meal stipends reduced. Athletes and their families notice right away."},
+  {name:"Miscellaneous — camps, fundraising", base:5, cut:2, consequence:"Summer camps cancelled. Fundraising events scaled back or eliminated."},
+];
+
+let proRevIdx = 0, colRevIdx = 0, cutSoFar = 0, raidedSet = new Set(), proRem = 231, colRem = 150;
+const $ = id => document.getElementById(id);
+
+function updateDots(n) {
+  for (let i = 1; i <= 6; i++) {
+    const dot = $('dot-' + i);
+    dot.className = 'pn-dot';
+    if (i < n) dot.classList.add('done');
+    else if (i === n) dot.classList.add(n >= 4 ? 'college-active' : 'active');
+  }
+}
+
+function go(n) {
+  [1,2,3,4,5,6].forEach(i => { $('s'+i).classList.remove('active'); });
+  $('s'+n).classList.add('active');
+  updateDots(n);
+  if (n === 3) initProBlocks();
+  if (n === 4) initColBlocks();
+  if (n === 5) buildCats();
+  if (n === 6) syncSummary();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function updateSlider() {
+  const pct = parseInt($('pslider').value);
+  const profit = Math.round(300 * pct / 100);
+  const discretionary = Math.max(0, 300 - profit - 150);
+  $('pct-out').textContent = pct + '%';
+  $('sport-amt').textContent = '$' + discretionary + 'M';
+  $('profit-amt').textContent = '$' + profit + 'M';
+  $('bar-sport').style.width = Math.round(discretionary / 300 * 100) + '%';
+  $('bar-profit').style.width = pct + '%';
+  proRem = discretionary;
+  let msg = '';
+  if (pct === 0) msg = '<strong>At 0%:</strong> No profit extracted — but $150M is still locked into player salaries by the CBA. Only $150M remains for everything else.';
+  else if (pct <= 10) msg = `<strong>At ${pct}%:</strong> $${profit}M to owners plus $150M in player salaries — leaving just $${discretionary}M for coaching, facilities, and operations.`;
+  else if (pct <= 25) msg = `<strong>At ${pct}%:</strong> $${profit}M exits to owners. Combined with $150M in CBA player costs, only $${discretionary}M is left for discretionary spending.`;
+  else msg = `<strong>At ${pct}%:</strong> A high-return year — $${profit}M to owners. With player salaries fixed at $150M, just $${discretionary}M remains. Winning competes directly with financial performance.`;
+  $('slider-insight').innerHTML = msg;
+  $('s3-sub').textContent = `After extracting $${profit}M in profit and $150M in CBA player salaries, $${discretionary}M remains for discretionary spending.`;
+}
+
+function initProBlocks() {
+  proRevIdx = 0;
+  const pct = parseInt($('pslider').value);
+  const profit = Math.round(300 * pct / 100);
+  proRem = 300 - profit - 150;
+  $('pro-blocks').innerHTML = '';
+  $('pro-rem').textContent = '$' + Math.max(0, proRem) + 'M';
+
+  const profitEl = document.createElement('div');
+  profitEl.className = 'spend-block profit-blk';
+  profitEl.innerHTML = `<div class="sb-name">Profit to ownership</div><div class="sb-cost">$${profit}M — exits the sport entirely</div>`;
+  $('pro-blocks').appendChild(profitEl);
+  requestAnimationFrame(() => requestAnimationFrame(() => profitEl.classList.add('show')));
+
+  setTimeout(() => {
+    const cbaEl = document.createElement('div');
+    cbaEl.className = 'spend-block profit-blk';
+    cbaEl.style.cssText = 'border-color:#a8d4b2;background:#eaf5ee;';
+    cbaEl.innerHTML = '<div class="sb-name" style="color:#2a6e38;">Player salaries — CBA ceiling</div><div class="sb-cost" style="color:#48a05e;">$150M — negotiated maximum; competitive pressure means teams spend to the cap</div>';
+    $('pro-blocks').appendChild(cbaEl);
+    requestAnimationFrame(() => requestAnimationFrame(() => cbaEl.classList.add('show')));
+  }, 350);
+
+  $('s3-btn').textContent = 'Reveal next →';
+}
+
+function revealProNext() {
+  if (proRevIdx >= proItems.length) { go(4); return; }
+  const d = proItems[proRevIdx]; proRevIdx++;
+  proRem -= d.cost;
+  const el = document.createElement('div');
+  el.className = 'spend-block pro-blk';
+  el.innerHTML = `<div class="sb-name">${d.name}</div><div class="sb-cost">$${d.cost}M</div>`;
+  $('pro-blocks').appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  $('pro-rem').textContent = '$' + Math.max(0, proRem) + 'M';
+  if (proRevIdx >= proItems.length) $('s3-btn').textContent = 'See the college side →';
+}
+
+function initColBlocks() {
+  colRevIdx = 0; colRem = 150;
+  $('col-blocks').innerHTML = '';
+  $('col-rem').textContent = '$150M';
+  $('s4-btn').textContent = 'Reveal next →';
+}
+
+function revealColNext() {
+  if (colRevIdx >= colItems.length) { go(5); return; }
+  const d = colItems[colRevIdx]; colRevIdx++;
+  colRem -= d.cost;
+  const el = document.createElement('div');
+  el.className = 'spend-block col-blk';
+  el.innerHTML = `<div class="sb-name">${d.name}</div><div class="sb-cost">$${d.cost}M</div>`;
+  $('col-blocks').appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  $('col-rem').textContent = '$' + Math.max(0, colRem) + 'M';
+  if (colRevIdx >= colItems.length) $('s4-btn').textContent = 'Now feel the pressure →';
+}
+
+function buildCats() {
+  cutSoFar = 0; raidedSet.clear();
+  $('cut-prog').style.width = '0%';
+  $('need-lbl').textContent = '$0 of $10M found';
+  $('need-lbl').className = 'budget-need todo';
+  $('found-box').classList.remove('show');
+  $('s5-btn').style.display = 'none';
+  const list = $('cat-list'); list.innerHTML = '';
+  cats.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'cat-row'; row.id = 'cr-' + i;
+    row.innerHTML = `<div class="cat-left"><div class="cat-name">${c.name}</div><div class="cat-amt" id="ca-${i}">$${c.base}M allocated</div><div class="cat-consequence" id="cc-${i}">${c.consequence}</div></div><button class="raid-btn" id="rb-${i}" onclick="raid(${i})">Cut $${c.cut}M</button>`;
+    list.appendChild(row);
+  });
+}
+
+function raid(i) {
+  if (raidedSet.has(i) || cutSoFar >= 10) return;
+  raidedSet.add(i);
+  cutSoFar = Math.min(cutSoFar + cats[i].cut, 10);
+  $('cr-' + i).classList.add('raided');
+  const btn = $('rb-' + i);
+  btn.className = 'raid-btn done-btn'; btn.disabled = true;
+  btn.textContent = '-$' + cats[i].cut + 'M cut';
+  $('ca-' + i).textContent = '$' + cats[i].base + 'M → $' + (cats[i].base - cats[i].cut) + 'M';
+  $('cut-prog').style.width = Math.round(cutSoFar / 10 * 100) + '%';
+  const lbl = $('need-lbl');
+  if (cutSoFar >= 10) {
+    lbl.textContent = '$10M found'; lbl.className = 'budget-need done';
+    $('found-box').classList.add('show');
+    $('s5-btn').style.display = 'inline-block';
+    cats.forEach((_, j) => { if (!raidedSet.has(j)) { const b = $('rb-' + j); b.disabled = true; } });
+  } else {
+    lbl.textContent = '$' + cutSoFar + 'M of $10M found';
+  }
+}
+
+function syncSummary() {
+  const pct = parseInt($('pslider').value);
+  const profit = Math.round(300 * pct / 100);
+  const discretionary = Math.max(0, 300 - profit - 150);
+  $('sum-sport').textContent = '$' + discretionary + 'M';
+  $('sum-profit').textContent = '$' + profit + 'M → owners';
+}
+
+function restart() {
+  proRevIdx = 0; colRevIdx = 0; cutSoFar = 0; raidedSet.clear(); proRem = 80; colRem = 150;
+  $('pslider').value = 23; updateSlider();
+  go(1);
+}
+
+updateSlider();
+</script>
+</body>
+</html>
